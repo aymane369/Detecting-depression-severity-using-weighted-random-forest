@@ -44,10 +44,9 @@ Settings are named `nhanes-<task>-<features>`, e.g. `nhanes-binary-ALL`, `nhanes
 Interpretation: routine blood markers and clinical history carry little information about depression severity.
 An AUC of 0.6 is close to chance: **do not use the model clinically.**
 
-## Things to verify before submitting
+## Bibliography
 
-* A few bibliography entries were typed from memory (not copied from the article's list); check them against the
-  publishers' pages (`report/references.tex`).
+The bibliography (`report/references.pdf`) was checked against Crossref and the publishers' pages.
 
 ## Notebook
 
@@ -91,6 +90,8 @@ pip install -r ../requirements.txt  # exact versions used (Python 3.13.2)
 python run_all.py                   # ~10 h on a 12-thread CPU (the nested CV is ~7.5 h of it); or run the scripts one by one
 cd report && pdflatex rapport.tex && pdflatex rapport.tex
 ```
+
+The LaTeX sources (`*.tex`, including the generated `report/tables/`) are git-ignored and kept locally only; the PDFs are tracked.
 
 All random seeds are fixed to 42 (sample, splits, estimators, searches, Optuna). Pipelines fit the scaler and SMOTE
 inside each CV fold. Quick smoke test: `python scripts/02_holdout_experiments.py --quick --settings nhanes-binary-ALL`.

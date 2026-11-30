@@ -8,6 +8,9 @@ __pycache__/
 *.out
 *.toc
 
+# LaTeX sources are kept locally only (the report and references PDFs are tracked)
+*.tex
+
 # raw public CDC files: re-downloadable with part2_nhanes/scripts/00_download_and_build.py
 part2_nhanes/data/raw/
 

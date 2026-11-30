@@ -43,8 +43,7 @@ the file has no documentation of how values were imputed), not a biological sign
 ## Things to complete / verify before submitting
 
 * The interpretation of the columns `Humanin`, `MOTSc`, `P66` as humanin / MOTS-c / p66Shc is inferred from the names.
-* A few bibliography entries were typed from memory (not copied from the article's list); check them against the
-  publishers' pages (`report/references.tex`).
+* The bibliography (`report/references.pdf`) was checked against Crossref and the publishers' pages.
 
 ## Notebook
 
@@ -87,6 +86,8 @@ pip install -r ../requirements.txt  # exact versions used (Python 3.13.2)
 python run_all.py                   # ~1-2 h on a 12-thread CPU; or run the scripts one by one
 cd report && pdflatex rapport.tex && pdflatex rapport.tex
 ```
+
+The LaTeX sources (`*.tex`, including the generated `report/tables/`) are git-ignored and kept locally only; the PDFs are tracked.
 
 All random seeds are fixed to 42 (splits, estimators, searches, Optuna). Pipelines fit the scaler and SMOTE
 inside each CV fold. Quick smoke test: `python scripts/02_holdout_experiments.py --quick`.
