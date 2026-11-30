@@ -1,0 +1,40 @@
+\section{Méthodologie proposée}
+
+\subsection{Description du jeu de données}
+\paragraph{Source et construction.} Nous utilisons cinq cycles de deux ans (2009--2010 à 2017--2018) de la \emph{National Health and Nutrition Examination Survey} (NHANES) \cite{nhanes}, enquête nationale américaine du CDC : 40 fichiers publics (démographie, questionnaire PHQ-9, biochimie sanguine, numération sanguine, hémoglobine glyquée, diabète, pression artérielle, maladies cardiaques), fusionnés par l'identifiant du participant (SEQN). Seuls les adultes sont retenus (le plus jeune a 20 ans). Chaque participant appartient à un seul cycle et n'apparaît qu'une fois (23\,028 identifiants distincts pour 23\,028 lignes) : il n'y a pas de visites répétées. Le score PHQ-9 est la somme des neuf items, tous requis et valides (réponses de 0 à 3). Sur 29\,167 adultes disposant de tous les fichiers, 26\,045 ont un PHQ-9 valide et 23\,028 sont des \emph{cas complets} pour l'ensemble des variables retenues. \textbf{Aucune valeur n'est imputée.}
+
+\paragraph{Variables.} Le tableau~\ref{tab:vars} résume les 24 prédicteurs : 17 dosages sanguins usuels (jeu « sang seul », noté BIO) liés à l'inflammation (leucocytes, rapport neutrophiles/lymphocytes), au métabolisme (HbA1c, cholestérol, acide urique) et à la fonction hépatique ou rénale, auxquels s'ajoutent 7 variables cliniques (jeu « toutes variables », noté ALL). L'usage d'antidépresseurs, qui figure dans un fichier de prescriptions distinct, n'est pas inclus. Les unités sont celles des fichiers du CDC.
+
+\begin{table}[t]\centering\caption{Prédicteurs (échantillon de 8\,000 adultes) : moyenne (écart-type) ou pourcentage.}\label{tab:vars}
+\footnotesize\setlength{\tabcolsep}{2.4pt}\input{tables/tab_variables}
+\end{table}
+
+\paragraph{Prétraitement.} Les variables binaires sont codées 0/1 (le diabète « limite » est compté comme non). La standardisation (moyenne nulle, écart-type unitaire, comme dans l'article) est placée \emph{dans} le pipeline et ajustée uniquement sur la partie d'entraînement de chaque pli. Deux cibles sont construites avec les seuils de l'article : binaire (PHQ-9\,$>4$ : 25,1\,\% de cas) et quatre classes (0--4, 5--13, 14--20, $\geq 21$ : 5\,991 / 1\,667 / 279 / 63, soit 74,9 / 20,8 / 3,5 / 0,8\,\%, figure~\ref{fig:eda}) ; ces seuils diffèrent des seuils usuels du PHQ-9 (5, 10, 15, 20) \cite{kroenke2001}. Les corrélations de Pearson avec le PHQ-9 sont faibles ($|r|\leq 0{,}13$) ; les plus élevées en valeur absolue sont le sexe masculin ($-0{,}13$), la maladie cardiovasculaire ($+0{,}11$) et l'albumine ($-0{,}11$).
+
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{../figures/eda_distribution.pdf}
+\caption{Distribution du score PHQ-9 (pointillés : seuils des quatre classes) et effectifs des classes de sévérité.}\label{fig:eda}\end{figure}
+
+\paragraph{Échantillon d'expérience.} Le SVM à noyau RBF ayant un coût au moins quadratique en $n$, les expériences portent sur un échantillon de 8\,000 adultes tiré au hasard (graine 42) et stratifié selon les quatre classes. Le découpage 70/30 donne 5\,600 observations d'entraînement et 2\,400 de test, dont 603 cas positifs en binaire et 500 / 84 / 19 cas des classes légère, modérée et sévère.
+
+\paragraph{Contrôles de validité.} Pour exclure une fuite de données ou un défaut du pipeline, nous mesurons l'AUC de la RF par défaut (binaire) sous trois protocoles : validation croisée aléatoire (0,58 avec le sang seul, 0,61 avec toutes les variables), étiquettes permutées au hasard (0,506 et 0,495 : le résultat attendu est 0,5) et exclusion d'un cycle d'enquête entier (entraînement sur quatre cycles, test sur le cinquième : 0,58 et 0,60). Les scores sont voisins, donc un découpage aléatoire n'est pas biaisé par des dépendances entre cycles, et le pipeline ne produit pas de performance sans signal.
+
+\subsection{Reproduction du baseline}
+La baseline reprend le protocole de \cite{bader2024} : découpage stratifié 70/30, standardisation, six classifieurs (LR, RF, KNN, SVM, NB, ANN) puis variantes pondérées (WLR, WRF avec les poids de l'éq.~\eqref{eq:weights}) et RF-SMOTE, en classification binaire et à quatre classes, avec deux jeux de variables : sang seul (BIO, 17 variables) et toutes variables (ALL, 24). Les modèles utilisent leurs \textbf{hyperparamètres par défaut} (RF : 100 arbres ; KNN : $k=5$ ; SVM RBF : $C=1$ ; LR : $\ell_2$, $C=1$ ; ANN : une couche cachée de 100 neurones ReLU, 350 itérations, comme indiqué dans l'article), car les grilles de l'annexe de \cite{bader2024} ne figurent pas dans le texte principal. Cette reproduction porte sur le \emph{protocole} et non sur les valeurs : les marqueurs (dosages sanguins usuels au lieu de marqueurs de stress oxydatif), l'effectif et le nombre de variables diffèrent de l'article ; seule une comparaison qualitative est possible.
+
+\subsection{Stratégie d'amélioration}
+\begin{enumerate}[leftmargin=*,itemsep=0pt,topsep=2pt,label=\textbf{(\Alph*)}]
+\item \textbf{Optimisation d'hyperparamètres.} Pour chaque modèle : \texttt{GridSearchCV} (grilles de l'annexe~\ref{app:grids}), \texttt{RandomizedSearchCV} (30 tirages dans des distributions, dont des lois log-uniformes pour $C$, $\gamma$, $\alpha$) et, pour la WRF, une recherche bayésienne TPE (Optuna) sur le même espace et le même budget (30 essais $\times$ 5 plis).
+\item \textbf{Pondération et modèle ajouté.} WLR, WRF, RF-SMOTE comme dans l'article, plus WHGB (\emph{gradient boosting} par histogrammes pondéré), pour tester si un autre ensemble d'arbres améliore la WRF.
+\item \textbf{Évaluation rigoureuse.} Validation croisée imbriquée (scores appariés avant/après) et intervalles de confiance par \emph{bootstrap} sur le test.
+\item \textbf{Inférence statistique} sur les scores appariés (§\ref{sec:proto}).
+\end{enumerate}
+
+\subsection{Protocole expérimental}\label{sec:proto}
+\paragraph{Séparation des données.} Un découpage 70/30 stratifié (graine 42) isole le jeu de test, utilisé une seule fois par modèle. Toutes les recherches s'exécutent sur les 70\,\% d'entraînement, par validation croisée stratifiée à 5 plis, avec pour critère l'AUC-ROC (macro un-contre-tous à quatre classes). Le meilleur modèle est ré-entraîné sur tout l'entraînement. Parmi les variantes optimisées, la méthode retenue pour les figures est celle dont l'\emph{AUC en validation croisée} est maximale : le test n'intervient jamais dans ce choix.
+
+\paragraph{Répétitions.} Un seul découpage 70/30 produit des estimations bruitées (le test ne contient que 19 cas sévères). Nous ajoutons donc une validation croisée \textbf{imbriquée} : boucle externe stratifiée $5\times2$ (10 scores appariés par modèle), boucle interne = \texttt{RandomizedSearchCV} à 15 candidats et 5 plis, appliquée aux 8\,000 observations. Pour chaque pli externe, le modèle par défaut et le modèle optimisé sont évalués sur le même sous-ensemble de test.
+
+\paragraph{Métriques et tests.} Exactitude, précision, rappel et $F_1$ (pondérés), $F_1$ macro, exactitude équilibrée, AUC-ROC et AUC-PR ; intervalles à 95\,\% par \emph{bootstrap} (1\,000 rééchantillonnages du test). Gain d'optimisation par modèle : $t$ apparié, $t$ corrigé de Nadeau--Bengio ($p_{NB}$) et Wilcoxon ($p_W$, corrigé de Holm sur les dix modèles) ; comparaison des modèles : Friedman et Conover \cite{demsar2006,terpilowski2019}.
+
+\subsection{Implémentation}\label{sec:impl}
+Python 3.13.2 ; scikit-learn 1.6.1 \cite{pedregosa2011}, imbalanced-learn 0.14.2 \cite{lemaitre2017}, Optuna 4.3.0 \cite{akiba2019}, SciPy 1.17.1 \cite{virtanen2020}, scikit-posthocs 0.18.0 \cite{terpilowski2019}, statsmodels 0.14.4, pandas 2.2.3 \cite{mckinney2010}, NumPy 2.3.5 \cite{harris2020}, matplotlib 3.10.3 \cite{hunter2007}. Toutes les graines sont fixées à 42 (échantillon, découpages, modèles, recherches, Optuna). Le standardiseur et SMOTE sont ajustés \emph{à l'intérieur} de chaque pli, via un \texttt{Pipeline} (\texttt{imblearn.pipeline} pour SMOTE), afin d'éviter toute fuite supplémentaire. Le code et les versions exactes sont fournis (\texttt{requirements.txt}, \texttt{README.md}).

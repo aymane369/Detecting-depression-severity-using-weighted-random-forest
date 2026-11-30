@@ -1,0 +1,56 @@
+=== nhanes-binary-BIO (4135s)
+variant   default  tuned
+model                   
+ANN         0.554  0.589
+KNN         0.532  0.570
+LR          0.590  0.590
+NB          0.584  0.584
+RF          0.579  0.599
+RF-SMOTE    0.574  0.581
+SVM         0.556  0.541
+WHGB        0.559  0.588
+WLR         0.590  0.590
+WRF         0.571  0.596
+=== nhanes-binary-ALL (3977s)
+variant   default  tuned
+model                   
+ANN         0.565  0.614
+KNN         0.553  0.597
+LR          0.629  0.629
+NB          0.600  0.600
+RF          0.605  0.625
+RF-SMOTE    0.594  0.608
+SVM         0.593  0.582
+WHGB        0.589  0.622
+WLR         0.629  0.629
+WRF         0.599  0.624
+=== nhanes-multi-BIO (9253s)
+variant   default  tuned
+model                   
+ANN         0.532  0.584
+KNN         0.519  0.548
+LR          0.578  0.594
+NB          0.562  0.562
+RF          0.562  0.600
+RF-SMOTE    0.553  0.565
+SVM         0.570  0.564
+WHGB        0.531  0.545
+WLR         0.542  0.537
+WRF         0.569  0.573
+=== nhanes-multi-ALL (10089s)
+variant   default  tuned
+model                   
+ANN         0.555  0.622
+KNN         0.528  0.589
+LR          0.621  0.638
+NB          0.590  0.591
+RF          0.600  0.624
+RF-SMOTE    0.586  0.598
+SVM         0.593  0.601
+WHGB        0.566  0.574
+WLR         0.565  0.562
+WRF         0.578  0.599
+Exception ignored in: <function ResourceTracker.__del__ at 0x000001F0EA101A80>
+Traceback (most recent call last):
+  File "C:\Users\msi pc\AppData\Roaming\Python\Python313\site-packages\joblib\externals\loky\backend\resource_tracker.py", line 181, in __del__
+AttributeError: 'super' object has no attribute '__del__'

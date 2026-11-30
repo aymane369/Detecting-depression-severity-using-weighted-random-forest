@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+
+# raw public CDC files: re-downloadable with part2_nhanes/scripts/00_download_and_build.py
+part2_nhanes/data/raw/
+
+# reference article, kept locally only
+/pone.0320955.pdf

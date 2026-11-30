@@ -1,0 +1,79 @@
+{
+  "n_full": 23028,
+  "n_sample": 8000,
+  "unique_seqn": 23028,
+  "n_by_cycle": {
+    "2009-2010": 4959,
+    "2011-2012": 4286,
+    "2013-2014": 4819,
+    "2015-2016": 4575,
+    "2017-2018": 4389
+  },
+  "class_counts_sample": {
+    "0": 5991,
+    "1": 1667,
+    "2": 279,
+    "3": 63
+  },
+  "prevalence_depressed_sample": 0.251125,
+  "corr_with_phq9": {
+    "albumin": -0.105,
+    "bilirubin": -0.077,
+    "uric_acid": -0.002,
+    "ggt": 0.06,
+    "alt": 0.037,
+    "ast": 0.041,
+    "alp": 0.069,
+    "ldh": 0.03,
+    "creatinine": 0.022,
+    "cholesterol": 0.007,
+    "wbc": 0.086,
+    "neutrophil_pct": 0.042,
+    "lymphocyte_pct": -0.028,
+    "nlr": 0.038,
+    "platelets": 0.066,
+    "hemoglobin": -0.065,
+    "hba1c": 0.071,
+    "age": -0.02,
+    "sex_male": -0.126,
+    "diabetes": 0.095,
+    "diabetes_med": 0.084,
+    "hypertension": 0.093,
+    "ht_med": 0.078,
+    "cvd": 0.109
+  },
+  "rf_default_auc": {
+    "BIO": {
+      "leave_one_cycle_out": {
+        "mean": 0.5761,
+        "std": 0.0101
+      },
+      "random": {
+        "mean": 0.5799,
+        "std": 0.0184
+      },
+      "shuffled": {
+        "mean": 0.5058,
+        "std": 0.0184
+      }
+    },
+    "ALL": {
+      "leave_one_cycle_out": {
+        "mean": 0.5962,
+        "std": 0.0152
+      },
+      "random": {
+        "mean": 0.6087,
+        "std": 0.0186
+      },
+      "shuffled": {
+        "mean": 0.495,
+        "std": 0.0189
+      }
+    }
+  }
+}
+Exception ignored in: <function ResourceTracker.__del__ at 0x000002233D3F1580>
+Traceback (most recent call last):
+  File "C:\Users\msi pc\AppData\Roaming\Python\Python313\site-packages\joblib\externals\loky\backend\resource_tracker.py", line 181, in __del__
+AttributeError: 'super' object has no attribute '__del__'

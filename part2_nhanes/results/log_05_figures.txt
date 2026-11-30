@@ -1,0 +1,21 @@
+              setting model   method    auc  ci_low  ci_high
+0   nhanes-binary-ALL    RF  default  0.607   0.582    0.633
+1   nhanes-binary-ALL    RF     grid  0.627   0.603    0.652
+2   nhanes-binary-ALL   WRF  default  0.599   0.574    0.624
+3   nhanes-binary-ALL   WRF   optuna  0.624   0.601    0.648
+4    nhanes-multi-ALL    RF  default  0.586   0.549    0.629
+5    nhanes-multi-ALL    RF   random  0.613   0.569    0.660
+6    nhanes-multi-ALL   WRF  default  0.608   0.572    0.646
+7    nhanes-multi-ALL   WRF   random  0.589   0.547    0.630
+8   nhanes-binary-BIO    RF  default  0.575   0.550    0.600
+9   nhanes-binary-BIO    RF     grid  0.600   0.575    0.626
+10  nhanes-binary-BIO   WRF  default  0.566   0.539    0.593
+11  nhanes-binary-BIO   WRF     grid  0.598   0.573    0.623
+12   nhanes-multi-BIO    RF  default  0.569   0.528    0.612
+13   nhanes-multi-BIO    RF     grid  0.575   0.532    0.623
+14   nhanes-multi-BIO   WRF  default  0.575   0.537    0.617
+15   nhanes-multi-BIO   WRF     grid  0.576   0.534    0.620
+Exception ignored in: <function ResourceTracker.__del__ at 0x000002157E6E1580>
+Traceback (most recent call last):
+  File "C:\Users\msi pc\AppData\Roaming\Python\Python313\site-packages\joblib\externals\loky\backend\resource_tracker.py", line 181, in __del__
+AttributeError: 'super' object has no attribute '__del__'

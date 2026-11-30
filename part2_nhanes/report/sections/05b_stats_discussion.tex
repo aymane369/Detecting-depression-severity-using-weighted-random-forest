@@ -1,0 +1,35 @@
+\subsection{Analyse statistique}
+Les tests s'appuient sur les 10 scores appariés (AUC) de la validation croisée imbriquée. \textbf{Gain de l'optimisation.} Le tableau~\ref{tab:gain} donne, pour chaque modèle, l'AUC par défaut (AUC$_0$), le gain moyen $\Delta$ = AUC(optimisé) $-$ AUC(défaut), la valeur $p_W$ du test de Wilcoxon (corrigée de Holm sur les dix modèles) et la valeur $p_{NB}$ du test $t$ corrigé de Nadeau--Bengio ; la figure~\ref{fig:nested} en montre la dispersion dans les quatre cadres.
+
+\begin{table*}[t]\centering\caption{Gain d'AUC dû à l'optimisation (recherche aléatoire interne) en validation croisée imbriquée $5\times2$ : AUC$_0$ par défaut, gain moyen $\Delta$, $p_W$ (Wilcoxon, Holm) et $p_{NB}$ ($t$ corrigé), dans les quatre cadres.}\label{tab:gain}
+\scriptsize\setlength{\tabcolsep}{2.4pt}\input{tables/tab_gain}
+\end{table*}
+
+En binaire avec toutes les variables, l'optimisation procure un gain significatif ($p_W=0{,}020$, valeur minimale atteignable avec 10 paires après correction de Holm) à KNN ($+0{,}045$), l'ANN ($+0{,}049$), WHGB ($+0{,}033$), la WRF ($+0{,}024$), la RF ($+0{,}019$) et RF-SMOTE ($+0{,}014$), avec $p_{NB}\leq 0{,}033$ pour chacun. LR et WLR ne changent pas ($+0{,}0005$, $p_W=0{,}26$) ; le SVM \emph{perd} $0{,}011$ ($p_W=0{,}023$ mais $p_{NB}=0{,}24$) et NB affiche un écart « significatif » mais négligeable ($+0{,}0003$). À quatre classes, les gains sont significatifs pour KNN ($+0{,}061$) et l'ANN ($+0{,}067$ ; $p_W=0{,}020$), la RF ($+0{,}024$ ; $p_W=0{,}031$, $p_{NB}=0{,}072$) et la LR ($+0{,}017$ ; $p_W=0{,}031$, $p_{NB}=0{,}039$), mais pas pour la WRF ($+0{,}021$ ; $p_W=0{,}34$), RF-SMOTE ($+0{,}012$ ; $p_W=0{,}83$) ni WHGB ($+0{,}008$ ; $p_W=0{,}14$). Avec les seuls dosages sanguins, RF, KNN, l'ANN, la WRF et WHGB gagnent significativement en binaire (de $+0{,}020$ à $+0{,}038$ ; $p_W\leq 0{,}027$), et RF, KNN, l'ANN et WHGB à quatre classes (de $+0{,}014$ à $+0{,}052$). Ces gains restent faibles en valeur absolue et l'AUC optimisée du meilleur modèle ne dépasse pas 0,64.
+
+\begin{figure*}[t]\centering\includegraphics[width=0.78\textwidth]{../figures/nested_gain.pdf}
+\caption{Gain d'AUC (optimisé $-$ défaut) sur les 10 plis externes de la validation croisée imbriquée, par modèle et par cadre.}\label{fig:nested}\end{figure*}
+
+\textbf{Comparaison des modèles.} Le test de Friedman rejette l'égalité des six classifieurs de base dans les huit cas du tableau~\ref{tab:friedman} ($\chi^2$ de 30 à 41, $p<10^{-3}$). En binaire avec toutes les variables, la RF est significativement meilleure que KNN et l'ANN (Conover--Holm, $p<10^{-3}$), indiscernable du SVM et de NB, et significativement \emph{moins bonne} que la LR par défaut ($p=0{,}003$ ; AUC de 0,605 contre 0,629) ; après optimisation, elle rejoint la LR ($p=0{,}65$) et devance KNN, SVM, NB ($p<10^{-3}$) et l'ANN ($p=0{,}007$). Le classement de l'article (RF supérieure à tous les autres modèles) n'est donc reproduit qu'\textbf{en partie} : la RF optimisée devance KNN, SVM, NB et l'ANN, sans se distinguer de la LR.
+
+\begin{table*}[t]\centering\caption{Tests de Friedman et post-hoc de Conover (valeurs $p$ corrigées de Holm) sur les 10 plis externes : à gauche les six classifieurs de base (RF contre chaque autre modèle), à droite les modèles pondérés (WRF contre WLR et RF-SMOTE).}\label{tab:friedman}
+\scriptsize\setlength{\tabcolsep}{2.4pt}\input{tables/tab_friedman}
+\end{table*}
+
+Parmi les modèles pondérés (partie droite du tableau~\ref{tab:friedman}), la WLR est meilleure que la WRF par défaut en binaire (0,629 contre 0,599 ; $p<10^{-3}$) ; après optimisation les deux sont indiscernables ($p=0{,}081$). À quatre classes, la WRF optimisée est significativement meilleure que la WLR ($p<10^{-3}$ ; 0,599 contre 0,562) mais pas que RF-SMOTE ($p=1$). La supériorité de la WRF sur RF-SMOTE, mise en avant par l'article, n'est donc pas observée ici, et celle sur la WLR n'apparaît qu'à quatre classes après optimisation.
+
+\textbf{Jeux de variables.} Pour la WRF optimisée, ajouter les variables cliniques aux dosages sanguins améliore l'AUC de $+0{,}028$ en binaire (0,596 $\to$ 0,624 ; $p_W=0{,}002$, $p_{NB}=0{,}003$) et de $+0{,}026$ à quatre classes (0,573 $\to$ 0,599 ; $p_W=0{,}010$, $p_{NB}=0{,}095$) : les dosages seuls plafonnent à 0,60.
+
+\subsection{Discussion}
+\paragraph{Qui gagne à l'optimisation ?} Les modèles dont les réglages par défaut sont mal adaptés ou sur-ajustés (KNN, ANN, forêts d'arbres entièrement développés, WHGB) gagnent de $+0{,}02$ à $+0{,}07$ d'AUC ; ceux dont les réglages sont déjà adaptés (LR, NB) ne gagnent rien ; le SVM perd en binaire, vraisemblablement parce que la sélection interne à 15 candidats suit le bruit de la validation. Grille, recherche aléatoire et TPE donnent des scores équivalents à budget comparable (tableau~\ref{tab:time}) : la valeur ajoutée dépend du \emph{modèle} plus que de la \emph{stratégie} de recherche.
+
+\paragraph{Pourquoi l'AUC plafonne-t-elle à 0,64 ?} Tous les modèles, de la régression logistique aux forêts, aboutissent au même niveau (AUC imbriquée de toutes les variantes entre 0,52 et 0,64) : ce plafond est celui des données, non d'un modèle mal réglé. Les corrélations avec le PHQ-9 sont faibles ($|r|\leq 0{,}13$). L'importance par permutation (figure~\ref{fig:perm}, tableau~\ref{tab:imp}) est dominée par le sexe masculin ($0{,}036\pm0{,}009$ en binaire) ; les autres variables, dosages compris (leucocytes $0{,}008$, GGT $0{,}006$, albumine $0{,}003$), sont proches de zéro, et avec le sang seul les leucocytes ($0{,}017$), l'albumine ($0{,}013$) et la bilirubine ($0{,}009$) arrivent en tête. Une AUC de 0,6 reste proche du hasard (0,5) : le modèle ne peut servir d'outil d'aide à la décision clinique.
+
+\begin{figure*}[t]\centering\includegraphics[width=0.92\textwidth]{../figures/permutation_importance.pdf}
+\caption{Importance par permutation pour la WRF optimisée (30 permutations, jeu de test) ; orange : dosages sanguins, bleu : variables cliniques.}\label{fig:perm}\end{figure*}
+
+\begin{table}[t]\centering\caption{Importance par permutation (baisse d'AUC $\pm$ écart-type) des dix variables les plus importantes en binaire avec toutes les variables ; « -- » : variable absente du jeu « sang seul ».}\label{tab:imp}
+\scriptsize\setlength{\tabcolsep}{2.4pt}\input{tables/tab_importance}
+\end{table}
+
+\paragraph{Limites et cas d'échec.} La WRF optimisée ne reconnaît aucun cas modéré ni sévère (figure~\ref{fig:cm}) : le jeu de test n'en contient que 84 et 19. La WLR s'effondre à quatre classes (exactitude 0,42) et le SVM perd à l'optimisation en binaire. Les gains rapportés sont faibles (au plus $+0{,}07$) face à un bruit de l'ordre de $\pm 0{,}025$ à $0{,}04$ sur un seul découpage, ce qui justifie la validation imbriquée.

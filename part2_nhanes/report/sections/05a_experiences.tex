@@ -1,0 +1,55 @@
+\section{Expérimentations et résultats}
+
+\subsection{Environnement de simulation}
+Windows~11 Pro, processeur Intel à 12 threads logiques, Python~3.13.2 (versions des bibliothèques au §\ref{sec:impl}). Aucun GPU n'est utilisé : tous les modèles (y compris l'ANN, un \texttt{MLPClassifier}) s'exécutent sur CPU. Les temps sont des durées réelles mesurées avec \texttt{n\_jobs=-1} (12 processus) sur une machine qui servait aussi à d'autres tâches : ils sont indicatifs. Sauf mention contraire, les résultats portent sur le \textbf{jeu de test} (30\,\%, 2\,400 adultes).
+
+\subsection{Résultats du baseline}
+\begin{table*}[t]\centering\caption{Baseline (hyperparamètres par défaut), \emph{toutes variables}, jeu de test. F1$_p$ : $F_1$ pondéré ; F1$_m$ : $F_1$ macro. En gras : meilleure valeur de la colonne.}\label{tab:baseline}
+\footnotesize\input{tables/tab_baseline}
+\end{table*}
+
+Le tableau~\ref{tab:baseline} reproduit le protocole des tableaux~5 et~9 de \cite{bader2024}. Le classement de l'article n'est \textbf{pas reproduit} : la RF n'est pas la meilleure ; la régression logistique obtient la meilleure AUC (0,636 en binaire, 0,623 à quatre classes), devant le SVM (0,608 / 0,598) et la RF (0,607 / 0,586), tandis que KNN (0,562) et l'ANN (0,579) sont les plus faibles en binaire. Les AUC sont proches de 0,6, très en dessous de celles de l'article (0,84 et 0,88 pour la RF).
+
+L'exactitude ne doit pas être lue seule : LR, RF et SVM atteignent 0,75, soit la part de la classe majoritaire (74,9\,\%). Les matrices de confusion (figure~\ref{fig:cm}) montrent que la RF par défaut ne détecte que 28 des 603 déprimés (rappel de 5\,\%) et, à quatre classes, ne prédit jamais les classes modérée et sévère (exactitude équilibrée 0,252, au niveau du hasard de 0,25). Même la WRF optimisée ne reconnaît correctement aucun des 84 cas modérés ni des 19 cas sévères ; en binaire elle détecte 277 déprimés sur 603 (46\,\%) au prix de 544 faux positifs sur 1\,797 (30\,\%).
+
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{../figures/confusion_matrices.pdf}
+\caption{Matrices de confusion sur le test (toutes variables) : RF par défaut et WRF optimisée, binaire (haut) et quatre classes (bas).}\label{fig:cm}\end{figure}
+
+\subsection{Résultats des améliorations}
+\paragraph{(A) Optimisation d'hyperparamètres.} Le tableau~\ref{tab:ba} compare les AUC de test avant et après optimisation. Sur ce découpage unique et en binaire avec toutes les variables, les gains les plus nets concernent KNN (0,562 $\to$ 0,610), l'ANN (0,579 $\to$ 0,634), WHGB (0,590 $\to$ 0,625), la WRF (0,599 $\to$ 0,624) et la RF (0,607 $\to$ 0,627) ; LR et NB ne changent pas et le SVM gagne à peine (0,608 $\to$ 0,610). À quatre classes, KNN gagne $+0{,}056$, l'ANN $+0{,}073$ et la RF $+0{,}028$, alors que la WRF recule (0,608 $\to$ 0,600 et 0,589), un écart qui reste dans l'incertitude du test (tableau~\ref{tab:boot}). Avec le sang seul, les gains sont du même ordre (KNN $+0{,}067$, WRF $+0{,}032$, RF $+0{,}026$ en binaire).
+
+\begin{table*}[t]\centering\caption{AUC sur le test avant (Déf.) et après optimisation (Grid, Rand.), dans les quatre cadres. En gras : meilleure valeur lorsqu'elle améliore le réglage par défaut.}\label{tab:ba}
+\footnotesize\input{tables/tab_before_after}
+\end{table*}
+
+Les hyperparamètres retenus vont dans le sens de la régularisation (figure~\ref{fig:hp}). L'AUC en validation croisée de la RF diminue quand les arbres sont plus profonds : 0,622 à 0,625 pour une profondeur de 3 à 5, contre 0,601 à 0,616 pour des arbres entièrement développés. La grille retient \texttt{max\_depth=5}, \texttt{min\_samples\_leaf=10} et \texttt{max\_features=0.5} (la recherche aléatoire : profondeur 3, feuilles de 10). De même, KNN préfère un grand voisinage ($k=41$ à 60), le SVM un petit $\gamma$ (0,04 à 0,1) et l'ANN un petit réseau (32 neurones) très régularisé ($\alpha\approx 0{,}86$).
+
+\begin{figure*}[t]\centering\includegraphics[width=0.78\textwidth]{../figures/hp_sensitivity.pdf}
+\caption{Sensibilité de la RF à \texttt{max\_depth} et \texttt{min\_samples\_leaf} (AUC en validation croisée, grille moyennée sur \texttt{n\_estimators} et \texttt{max\_features}).}\label{fig:hp}\end{figure*}
+
+\paragraph{(B) Pondération, SMOTE et modèle ajouté.} Les poids ne changent presque rien lorsque les arbres sont entièrement développés : à quatre classes, la WRF par défaut se comporte comme la RF (tableau~\ref{tab:weighted} ; exactitude équilibrée 0,250 contre 0,252, $F_{1,m}$ 0,214 contre 0,221), vraisemblablement parce que des feuilles pures annulent l'effet des poids. Après optimisation (arbres peu profonds), la WRF reconnaît mieux les classes rares ($F_{1,m}$ de 0,256 en recherche aléatoire et 0,278 avec Optuna) sans que son AUC progresse (0,608 $\to$ 0,589 et 0,598). La WLR sacrifie l'exactitude (0,420) pour un meilleur rappel des classes rares (exactitude équilibrée 0,297), mais son AUC à quatre classes (0,565) est inférieure à celle de la LR (0,623). En binaire, la pondération aide en revanche la régression logistique : exactitude équilibrée de 0,517 à 0,600 et $F_{1,m}$ de 0,470 à 0,570, pour la même AUC (0,636). Le modèle ajouté, WHGB, atteint par défaut à quatre classes l'exactitude équilibrée et le $F_{1,m}$ de l'ANN (0,279).
+
+\begin{table}[t]\centering\caption{Modèles pondérés avant/après optimisation (méthode retenue d'après l'AUC en validation croisée), \emph{quatre classes}, toutes variables ; Acc.$_{éq}$ : exactitude équilibrée.}\label{tab:weighted}
+\scriptsize\input{tables/tab_weighted}
+\end{table}
+
+\paragraph{Courbes ROC et d'apprentissage.} Les courbes ROC des RF, WRF et RF-SMOTE (figure~\ref{fig:roc}) sont presque superposées et proches de la diagonale (AUC de 0,57 à 0,63 en binaire) ; à quatre classes, la classe sévère (19 cas) donne une courbe en escalier très instable. Les courbes d'apprentissage (figure~\ref{fig:lc}) montrent pour la RF par défaut une AUC d'entraînement égale à 1,00 contre 0,60 en validation, un sur-apprentissage massif ; la WRF optimisée réduit l'écart en binaire (0,75 contre 0,63 à pleine taille), mais pas à quatre classes (0,996 contre 0,615). L'AUC de validation croît lentement avec la taille (de 0,59 à 0,60 pour la RF, de 0,60 à 0,63 pour la WRF optimisée entre 900 et 4\,480 observations) : le plafond semble tenir davantage à la faible information des variables qu'à la taille de l'échantillon.
+
+\begin{figure*}[t]\centering\includegraphics[width=0.92\textwidth]{../figures/roc_curves.pdf}
+\caption{Courbes ROC sur le test : binaire, toutes variables (a) et dosages sanguins seuls (b) (AUC entre parenthèses) ; WRF optimisée à quatre classes, un-contre-tous (c).}\label{fig:roc}\end{figure*}
+
+\begin{figure*}[t]\centering\includegraphics[width=0.92\textwidth]{../figures/learning_curves.pdf}
+\caption{Courbes d'apprentissage (validation croisée à 5 plis sur l'entraînement ; bandes : $\pm1$ écart-type).}\label{fig:lc}\end{figure*}
+
+\subsection{Comparaison baseline et améliorations}
+\paragraph{Coût de calcul.} Le tableau~\ref{tab:time} met en regard le nombre d'ajustements, le temps et l'AUC en validation croisée. Pour la RF, la recherche aléatoire atteint la même qualité que la grille (0,625 contre 0,628) avec 150 au lieu de 320 ajustements et un temps voisin (91 contre 103\,s) ; Optuna fait aussi bien pour la WRF (0,627, 150 ajustements, 90\,s, et une AUC de test de 0,624 comme la grille et la recherche aléatoire). RF-SMOTE est le plus coûteux en grille (360 ajustements, 257\,s) ; le SVM aléatoire demande 216\,s et l'ANN 151\,s, mais ce dernier gagne 0,077 d'AUC en validation (0,542 $\to$ 0,619). À budget équivalent, aucune des trois stratégies ne domine : le gain tient davantage au \emph{choix du modèle} qu'à celui de la méthode de recherche.
+
+\begin{table}[t]\centering\caption{Coût et score de validation (binaire, toutes variables) : nombre d'ajustements, temps réel (s) et AUC en validation croisée.}\label{tab:time}
+\scriptsize\input{tables/tab_time}
+\end{table}
+
+\paragraph{Incertitude.} Le tableau~\ref{tab:boot} donne les intervalles de confiance à 95\,\% de l'AUC de test : environ $\pm 0{,}025$ en binaire et $\pm 0{,}04$ à quatre classes. Pour chaque cadre, les intervalles des quatre variantes se chevauchent ; la plus forte hausse du tableau (WRF, binaire, dosages seuls : 0,566 $\to$ 0,598) ne s'en détache donc pas à l'échelle d'un seul découpage, d'où la validation imbriquée ci-dessous.
+
+\begin{table*}[t]\centering\caption{AUC de test et intervalle de confiance \emph{bootstrap} à 95\,\% (1\,000 rééchantillonnages) ; variante optimisée choisie d'après l'AUC en validation croisée.}\label{tab:boot}
+\footnotesize\input{tables/tab_bootstrap}
+\end{table*}
